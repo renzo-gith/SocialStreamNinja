@@ -23,6 +23,7 @@
  *   &hidetype=tiktok       sembunyikan platform ini
  *   &showevents=raid,new_follower   tampilkan event tertentu (atau "all"); default: tidak ada
  *   &mindono=1             sembunyikan donasi di bawah nilai USD ini (pakai donoValue dari SSN)
+ *   &nomembership          abaikan member baru & gift membership (atau RENZO_WIDGET.hideMemberships: true)
  *   &server / &server2 / &localserver   koneksi WebSocket SSN (opsional)
  *
  * Format data mengikuti dokumentasi SSN: docs/event-reference.html di
@@ -49,6 +50,8 @@
     var AUTO_HIDE = Math.max(0, numParam("autohide", 0));
     var MIN_DONO = numParam("mindono", 0);
     var SHOW_MEMBER_BADGE = CFG.showMemberBadge === true;
+    // hideMemberships: true = abaikan member baru & gift membership (hanya chat)
+    var HIDE_MEMBERSHIPS = CFG.hideMemberships === true || urlParams.has("nomembership");
 
     var PLATFORMS = (listParam("onlytype") || (CFG.platforms || ["youtube", "tiktok", "twitch"]).map(function (p) { return p.toLowerCase(); }));
     var HIDDEN_PLATFORMS = listParam("hidetype") || [];
@@ -287,6 +290,7 @@
 
         // #2 Gift membership
         if (data.gifted === true || data.event === "subscription_gift" || (data.event === true && data.isGift === true)) {
+            if (HIDE_MEMBERSHIPS) return;
             enqueue(Object.assign(base, { role: "gifted-membership", messageHTML: messageHTML || "Gifted a membership!" }));
             return;
         }
@@ -303,6 +307,7 @@
             (data.isMembership && !data.chatmessage) ||
             (data.isSubscriber && !data.chatmessage);
         if (isMembershipEvent) {
+            if (HIDE_MEMBERSHIPS) return;
             enqueue(Object.assign(base, { role: "new-subscriber" }));
             return;
         }
