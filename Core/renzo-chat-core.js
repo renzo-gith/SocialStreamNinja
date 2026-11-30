@@ -24,6 +24,7 @@
  *   &showevents=raid,new_follower   tampilkan event tertentu (atau "all"); default: tidak ada
  *   &mindono=1             sembunyikan donasi di bawah nilai USD ini (pakai donoValue dari SSN)
  *   &nomembership          abaikan member baru & gift membership (atau RENZO_WIDGET.hideMemberships: true)
+ *   &nodono                abaikan Super Chat / donasi / gift TikTok / bits (atau RENZO_WIDGET.hideDonations: true)
  *   &server / &server2 / &localserver   koneksi WebSocket SSN (opsional)
  *
  * Format data mengikuti dokumentasi SSN: docs/event-reference.html di
@@ -52,6 +53,8 @@
     var SHOW_MEMBER_BADGE = CFG.showMemberBadge === true;
     // hideMemberships: true = abaikan member baru & gift membership (hanya chat)
     var HIDE_MEMBERSHIPS = CFG.hideMemberships === true || urlParams.has("nomembership");
+    // hideDonations: true = abaikan Super Chat / donasi / gift TikTok / bits (hanya chat)
+    var HIDE_DONATIONS = CFG.hideDonations === true || urlParams.has("nodono");
 
     var PLATFORMS = (listParam("onlytype") || (CFG.platforms || ["youtube", "tiktok", "twitch"]).map(function (p) { return p.toLowerCase(); }));
     var HIDDEN_PLATFORMS = listParam("hidetype") || [];
@@ -278,6 +281,7 @@
         // #1 Donasi / Super Chat / Bits / Gift TikTok
         var hasDono = (typeof data.hasDonation === "string" && data.hasDonation !== "") || (data.donoValue && parseFloat(data.donoValue) > 0);
         if (hasDono) {
+            if (HIDE_DONATIONS) return;
             var value = parseFloat(data.donoValue);
             if (MIN_DONO > 0 && !isNaN(value) && value < MIN_DONO) return;
             enqueue(Object.assign(base, {
