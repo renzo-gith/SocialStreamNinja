@@ -55,6 +55,8 @@
     var HIDE_MEMBERSHIPS = CFG.hideMemberships === true || urlParams.has("nomembership");
     // hideDonations: true = abaikan Super Chat / donasi / gift TikTok / bits (hanya chat)
     var HIDE_DONATIONS = CFG.hideDonations === true || urlParams.has("nodono");
+    // tiktokGifterMember: false = lencana level gifter TikTok TIDAK dihitung member (hanya subscriber & fan club aktif)
+    var TIKTOK_GIFTER_MEMBER = CFG.tiktokGifterMember !== false;
 
     var PLATFORMS = (listParam("onlytype") || (CFG.platforms || ["youtube", "tiktok", "twitch"]).map(function (p) { return p.toLowerCase(); }));
     var HIDDEN_PLATFORMS = listParam("hidetype") || [];
@@ -338,7 +340,8 @@
             role = "moderator";
         } else if ((data.membership && data.membership !== "") || data.isMembership || data.isSubscriber ||
             badges.some(function (s) {
-                return s.indexOf("gifter") !== -1 || s.indexOf("subscriber") !== -1 || s.indexOf("member") !== -1 ||
+                return (s.indexOf("gifter") !== -1 && (TIKTOK_GIFTER_MEMBER || type !== "tiktok")) ||
+                    s.indexOf("subscriber") !== -1 || s.indexOf("member") !== -1 ||
                     (s.indexOf("fans_badge") !== -1 && s.indexOf("grey") === -1);
             })) {
             role = "member";
